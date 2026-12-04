@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -23,23 +23,33 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK 34
+      - name: Install Android SDK
         run: |
           sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Extract source
+      - name: Check source ZIP
         run: |
-          mkdir project
-          unzip OfflineKeyboard-structural-layout-fix-source.zip -d project
+          ls -la
+          test -f OfflineKeyboard-structural-layout-fix-source.zip
+
+      - name: Extract source ZIP
+        run: |
+          mkdir -p source
+          unzip -o OfflineKeyboard-structural-layout-fix-source.zip -d source
+
+      - name: Check Gradle wrapper
+        run: |
+          test -f source/gradlew
+          chmod +x source/gradlew
 
       - name: Build APK
         run: |
-          cd project
-          chmod +x gradlew
+          cd source
           ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: OfflineKeyboard-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: source/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
